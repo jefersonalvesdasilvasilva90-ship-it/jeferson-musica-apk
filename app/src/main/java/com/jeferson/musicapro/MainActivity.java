@@ -20,11 +20,12 @@ public class MainActivity extends Activity {
 
     public class AndroidBridge {
         @JavascriptInterface
-        public void updateTrack(String title, String artist) {
+        public void updateTrack(String title, String artist, String art) {
             Intent i = new Intent(MainActivity.this, MusicService.class);
             i.setAction("UPDATE");
             i.putExtra("title", title);
             i.putExtra("artist", artist);
+            i.putExtra("art", art);
             startService(i);
         }
     }
