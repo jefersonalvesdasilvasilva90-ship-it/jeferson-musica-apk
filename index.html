@@ -65,7 +65,7 @@
   </div>
   <input type="file" id="mp3Input" accept="audio/*" multiple style="display:none" onchange="loadLocalMp3(this.files)">
   <div id="results">Carregando músicas...</div>
-  <div id="yt-box" style="transition:all 0.25s ease;"><button id="yt-toggle-btn" onclick="toggleVideoBox()" style="position:absolute; top:-26px; right:0; background:rgba(0,0,0,0.85); color:#00f2fe; border:1px solid #00f2fe; border-radius:8px 8px 0 0; padding:3px 10px; font-size:11px; font-weight:bold; cursor:pointer; z-index:9999;">🔽 Minimizar</button><div id="yt-player"></div></div>
+  <div id="yt-box" style="transition:all 0.25s ease;"><button id="yt-toggle-btn" onclick="toggleVideoBox()" style="position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.85); color:#00f2fe; border:1px solid #00f2fe; border-radius:8px 8px 0 0; padding:3px 10px; font-size:11px; font-weight:bold; cursor:pointer; z-index:9999;">🔽 Minimizar</button><div id="yt-player"></div></div>
   <audio id="local-audio"></audio>
   <div id="player-bar">
     <div class="player-top">
@@ -362,7 +362,7 @@ function toggleVideoBox() {
         box.style.height = "30px";
         box.style.overflow = "hidden";
         box.style.opacity = "0.92";
-        btn.style.top = "0";
+        btn.style.top = "0"; btn.style.right = "0";
         btn.style.width = "100%";
         btn.style.height = "100%";
         btn.style.borderRadius = "8px";
@@ -372,7 +372,7 @@ function toggleVideoBox() {
         box.style.height = "";
         box.style.overflow = "";
         box.style.opacity = "1";
-        btn.style.top = "-26px";
+        btn.style.top = "4px"; btn.style.right = "4px";
         btn.style.width = "";
         btn.style.height = "";
         btn.style.borderRadius = "8px 8px 0 0";
