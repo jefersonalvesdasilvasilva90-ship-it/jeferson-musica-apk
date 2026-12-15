@@ -403,6 +403,7 @@ function loadLocalMp3(fileList) {
         isLocal: true
     }));
     if (typeof renderTracks === "function") {
+        playlist = localItems;
         renderTracks(localItems);
     }
 }
@@ -425,6 +426,7 @@ function showFavorites(b) {
   }
   if (typeof currentTracks !== "undefined") currentTracks = favorites;
   if (typeof tracks !== "undefined") tracks = favorites;
+  playlist = favorites;
   renderTracks(favorites);
 }
 
