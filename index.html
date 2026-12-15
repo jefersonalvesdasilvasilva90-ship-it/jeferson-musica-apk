@@ -240,6 +240,8 @@
         }
 
         function renderTracks(items) {
+    window._lastRendered = items;
+    window._lastRendered = items;
       const resDiv = document.getElementById('results');
       resDiv.innerHTML = '';
       items.forEach((item, index) => {
@@ -403,6 +405,48 @@ function loadLocalMp3(fileList) {
     if (typeof renderTracks === "function") {
         renderTracks(localItems);
     }
+}
+
+function toggleFav(i, e) {
+  if (e) e.stopPropagation();
+  const it = (window._lastRendered || [])[i];
+  if (!it) return;
+  const idx = favorites.findIndex(f => f.trackName === it.trackName && f.artistName === it.artistName);
+  if (idx >= 0) favorites.splice(idx, 1); else favorites.unshift(it);
+  localStorage.setItem("jmp_favs", JSON.stringify(favorites));
+  if (e && e.currentTarget) e.currentTarget.textContent = idx >= 0 ? "🤍" : "❤️";
+}
+function showFavorites(b) {
+  document.querySelectorAll(".cat").forEach(x => x.classList.remove("active"));
+  if (b) b.classList.add("active");
+  if (!favorites.length) {
+    document.getElementById("results").innerHTML = "<p style='text-align:center;padding:30px;color:#aaa'>Nenhum favorito ainda.</p>";
+    return;
+  }
+  if (typeof currentTracks !== "undefined") currentTracks = favorites;
+  if (typeof tracks !== "undefined") tracks = favorites;
+  renderTracks(favorites);
+}
+
+function toggleFav(i, e) {
+  if (e) e.stopPropagation();
+  const it = (window._lastRendered || [])[i];
+  if (!it) return;
+  const idx = favorites.findIndex(f => f.trackName === it.trackName && f.artistName === it.artistName);
+  if (idx >= 0) favorites.splice(idx, 1); else favorites.unshift(it);
+  localStorage.setItem("jmp_favs", JSON.stringify(favorites));
+  if (e && e.currentTarget) e.currentTarget.textContent = idx >= 0 ? "🤍" : "❤️";
+}
+function showFavorites(b) {
+  document.querySelectorAll(".cat").forEach(x => x.classList.remove("active"));
+  if (b) b.classList.add("active");
+  if (!favorites.length) {
+    document.getElementById("results").innerHTML = "<p style='text-align:center;padding:30px;color:#aaa'>Nenhum favorito ainda.</p>";
+    return;
+  }
+  if (typeof currentTracks !== "undefined") currentTracks = favorites;
+  if (typeof tracks !== "undefined") tracks = favorites;
+  renderTracks(favorites);
 }
 </script>
 </body>
