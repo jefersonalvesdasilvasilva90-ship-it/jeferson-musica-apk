@@ -65,7 +65,7 @@
   </div>
   <input type="file" id="mp3Input" accept="audio/*" multiple style="display:none" onchange="loadLocalMp3(this.files)">
   <div id="results">Carregando músicas...</div>
-  <div id="yt-box"><div id="yt-player"></div></div>
+  <div id="yt-box" style="transition:all 0.25s ease;"><button id="yt-toggle-btn" onclick="toggleVideoBox()" style="position:absolute; top:-26px; right:0; background:rgba(0,0,0,0.85); color:#00f2fe; border:1px solid #00f2fe; border-radius:8px 8px 0 0; padding:3px 10px; font-size:11px; font-weight:bold; cursor:pointer; z-index:9999;">🔽 Minimizar</button><div id="yt-player"></div></div>
   <audio id="local-audio"></audio>
   <div id="player-bar">
     <div class="player-top">
@@ -351,6 +351,34 @@
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
     window.onload = () => { document.getElementById('results').innerHTML = '<div style="text-align:center; padding:40px 16px; color:#b3b3b3;"><div style="font-size:32px; margin-bottom:10px;">🎵</div><div style="font-size:16px; font-weight:bold; color:#fff; margin-bottom:6px;">Pesquisar cantor</div>Digite o nome do cantor ou música na barra acima, ou escolha uma categoria.</div>'; };
-  </script>
+  
+let ytMinimized = false;
+function toggleVideoBox() {
+    const box = document.getElementById("yt-box");
+    const btn = document.getElementById("yt-toggle-btn");
+    ytMinimized = !ytMinimized;
+    if (ytMinimized) {
+        box.style.width = "110px";
+        box.style.height = "30px";
+        box.style.overflow = "hidden";
+        box.style.opacity = "0.92";
+        btn.style.top = "0";
+        btn.style.width = "100%";
+        btn.style.height = "100%";
+        btn.style.borderRadius = "8px";
+        btn.innerHTML = "🎬 Mostrar Vídeo";
+    } else {
+        box.style.width = "";
+        box.style.height = "";
+        box.style.overflow = "";
+        box.style.opacity = "1";
+        btn.style.top = "-26px";
+        btn.style.width = "";
+        btn.style.height = "";
+        btn.style.borderRadius = "8px 8px 0 0";
+        btn.innerHTML = "🔽 Minimizar";
+    }
+}
+</script>
 </body>
 </html>
