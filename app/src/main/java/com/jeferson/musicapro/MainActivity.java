@@ -6,11 +6,13 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.os.*;
 import android.view.View;
+import android.net.Uri;
 import android.webkit.*;
 
 public class MainActivity extends Activity {
     public static MainActivity instance;
     private BackgroundWebView webView;
+    private ValueCallback<Uri[]> fileUploadCallback;
 
     public static class BackgroundWebView extends WebView {
         public BackgroundWebView(Context c) { super(c); }
@@ -63,9 +65,40 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (fileUploadCallback != null) fileUploadCallback.onReceiveValue(null);
+                fileUploadCallback = filePathCallback;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("audio/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                startActivityForResult(Intent.createChooser(intent, "Escolher MP3"), 1001);
+                return true;
+            }
+        });
         setContentView(webView);
         webView.loadUrl(new String(android.util.Base64.decode("aHR0cHM6Ly9qZWZlcnNvbi1tdXNpYy1wcm8udmVyY2VsLmFwcA==", 0)));
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == 1001 && fileUploadCallback != null) {
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            fileUploadCallback.onReceiveValue(results);
+            fileUploadCallback = null;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override

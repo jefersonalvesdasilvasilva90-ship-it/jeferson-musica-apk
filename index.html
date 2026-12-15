@@ -379,6 +379,31 @@ function toggleVideoBox() {
         btn.innerHTML = "🔽 Minimizar";
     }
 }
+
+function quickSearch(termo, btn) {
+    document.querySelectorAll(".cat").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const inp = document.querySelector("input[type=text], #searchInput, #query");
+    if (inp) inp.value = termo;
+    if (typeof searchMusic === "function") searchMusic();
+}
+
+function loadLocalMp3(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const localItems = files.map((f, idx) => ({
+        trackId: "local_" + idx + "_" + Date.now(),
+        trackName: f.name.replace(/\.[^/.]+$/, ""),
+        artistName: "Arquivo Local (Offline)",
+        artworkUrl100: "https://flaticon.com",
+        trackTimeMillis: 0,
+        localUrl: URL.createObjectURL(f),
+        isLocal: true
+    }));
+    if (typeof renderTracks === "function") {
+        renderTracks(localItems);
+    }
+}
 </script>
 </body>
 </html>
