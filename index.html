@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JEFERSON MUSIC PRO</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root { --primary: #1DB954; }
+    body { background: #121212; color: #fff; font-family: sans-serif; margin: 0; padding: 16px; padding-bottom: 145px; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; }
+    h2 { color: var(--primary); margin: 0 0 4px 0; letter-spacing: 1px; font-size: 20px; }
+    .themes { display: flex; gap: 6px; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+    .welcome { color: #b3b3b3; font-size: 13px; margin-bottom: 14px; }
+    .welcome span { color: var(--primary); font-weight: bold; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 14px; }
+    input[type="text"] { flex: 1; padding: 12px; border-radius: 25px; border: none; background: #282828; color: #fff; font-size: 16px; outline: none; }
+    button.btn-search { background: var(--primary); color: #000; border: none; padding: 0 20px; border-radius: 25px; font-weight: bold; cursor: pointer; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .cat { background: #282828; color: #fff; border: none; padding: 8px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 13px; }
+    .cat.active { background: var(--primary); color: #000; font-weight: bold; }
+    .track { display: flex; align-items: center; gap: 10px; padding: 10px; background: #181818; margin-bottom: 8px; border-radius: 8px; }
+    .track.playing { border-left: 4px solid var(--primary); background: #222; }
+    .track-num { font-weight: bold; color: var(--primary); min-width: 22px; text-align: center; font-size: 14px; }
+    .track img { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; cursor: pointer; }
+    .track-info { flex: 1; overflow: hidden; cursor: pointer; }
+    .track-title { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+    .track-artist { font-size: 12px; color: #b3b3b3; }
+    .track-time { font-size: 12px; color: var(--primary); font-weight: bold; }
+    .fav-btn { background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; }
+    #player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; border-top: 1px solid #282828; padding: 12px 16px; z-index: 99; }
+    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ctrls { display: flex; align-items: center; gap: 8px; }
+    .ctrl-btn { background: #282828; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+    .play-btn { background: var(--primary); color: #000; border: none; width: 44px; height: 44px; border-radius: 50%; font-weight: bold; font-size: 16px; cursor: pointer; }
+    .progress-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: #b3b3b3; }
+    #progress-bar { flex: 1; accent-color: var(--primary); height: 4px; }
+    #yt-box { position: fixed; bottom: 105px; right: 16px; width: 200px; height: 200px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.8); display: none; z-index: 98; background: #000; }
+  </style>
+</head>
+<body>
+  <div class="header-row">
+    <h2>JEFERSON MUSIC PRO</h2>
+    <div style="display:flex; align-items:center;"><a id="dl-apk-btn" href="/Jeferson-Music-PRO.apk" download="Jeferson-Music-PRO.apk" style="background:var(--primary); color:#000; text-decoration:none; font-weight:bold; font-size:12px; padding:6px 12px; border-radius:20px; display:inline-flex; align-items:center; gap:4px; margin-right:8px;">📲 Baixar App</a><div class="themes">
+      <div class="dot" style="background:#1DB954" onclick="setTheme('#1DB954')"></div>
+      <div class="dot" style="background:#00B4D8" onclick="setTheme('#00B4D8')"></div>
+      <div class="dot" style="background:#9D4EDD" onclick="setTheme('#9D4EDD')"></div>
+      <div class="dot" style="background:#FFB703" onclick="setTheme('#FFB703')"></div>
+    </div></div>
+  </div>
+  <div class="welcome">Seja bem-vindo ao <span>JEFERSON MUSIC PRO</span></div>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Pesquisar cantor ou música..." onkeypress="if(event.key==='Enter') searchMusic()">
+    <button class="btn-search" onclick="searchMusic()">Buscar</button>
+  </div>
+  <div class="cats">
+    <button class="cat active" onclick="quickSearch('Top Brasil Sertanejo', this)">Top Brasil</button>
+    <button class="cat" onclick="showFavorites(this)">❤️ Favoritos</button>
+    <button class="cat" onclick="document.getElementById('mp3Input').click()">📂 Meus MP3</button>
+    <button class="cat" onclick="quickSearch('Sertanejo', this)">Sertanejo</button>
+    <button class="cat" onclick="quickSearch('Forró', this)">Forró</button>
+    <button class="cat" onclick="quickSearch('Reggae Brasil', this)">Reggae</button>
+    <button class="cat" onclick="quickSearch('Pisadinha', this)">Pisadinha</button>
+  </div>
+  <input type="file" id="mp3Input" accept="audio/*" multiple style="display:none" onchange="loadLocalMp3(this.files)">
+  <div id="results">Carregando músicas...</div>
+  <div id="yt-box"><div id="yt-player"></div></div>
+  <audio id="local-audio"></audio>
+  <div id="player-bar">
+    <div class="player-top">
+      <div style="overflow:hidden; flex:1;">
+        <div id="now-title" style="font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nenhuma música tocando</div>
+        <div id="now-artist" style="font-size:12px; color:#b3b3b3;">Escolha uma faixa</div>
+      </div>
+      <div class="ctrls">
+        <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+    <div class="progress-row">
+      <span id="time-current">0:00</span>
+      <input type="range" id="progress-bar" value="0" min="0" max="100" oninput="seekTo(this.value)">
+      <span id="time-total">0:00</span>
+    </div>
+  </div>
+  <script>
+    const ytScriptUrl = atob('aHR0cHM6Ly93d3cueW91dHViZS5jb20vaWZyYW1lX2FwaQ==');
+    const itunesBaseUrl = atob('aHR0cHM6Ly9pdHVuZXMuYXBwbGUuY29tL3NlYXJjaD90ZXJtPQ==');
+    const tag = document.createElement('script');
+    tag.src = ytScriptUrl;
+    document.head.appendChild(tag);
+
+    let player, isPlaying = false, timer, playlist = [], currentIndex = -1, switching = false, isLocalMode = false;
+    const localAudio = document.getElementById('local-audio');
+    let favorites = JSON.parse(localStorage.getItem('jmp_favs') || '[]');
+
+    function setTheme(color) {
+      document.documentElement.style.setProperty('--primary', color);
+      localStorage.setItem('jmp_theme', color);
+    }
+    const savedTheme = localStorage.getItem('jmp_theme');
+    if (savedTheme) setTheme(savedTheme);
+    if (window.AndroidApp) { const b = document.getElementById('dl-apk-btn'); if (b) b.style.display = 'none'; }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        height: '200', width: '200',
+        playerVars: { 'autoplay': 1, 'controls': 1, 'playsinline': 1 },
+        events: {
+          'onStateChange': (e) => {
+            if (isLocalMode) return;
+            if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; switching = false; document.getElementById('playBtn').innerText = '⏸'; startTimer(); }
+            else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; document.getElementById('playBtn').innerText = '▶'; clearInterval(timer); }
+            else if (e.data === YT.PlayerState.ENDED) { if (!switching) { switching = true; nextTrack(); } }
+          }
+        }
+      });
+    }
+
+    localAudio.ontimeupdate = () => {
+      if (isLocalMode && localAudio.duration > 0) {
+        document.getElementById('time-current').innerText = formatTime(localAudio.currentTime);
+        document.getElementById('time-total').innerText = formatTime(localAudio.duration);
+        document.getElementById('progress-bar').value = (localAudio.currentTime / localAudio.duration) * 100;
+      }
+    };
+    localAudio.onended = () => { if (isLocalMode) nextTrack(); };
+
+    let currentArtistFilter = "all";
+        let fullSearchResults = [];
+        let mainArtistName = "";
+
+        function filterArtistResults(type) {
+            currentArtistFilter = type;
+            document.querySelectorAll(".artist-filter-btn").forEach(b => b.classList.remove("active"));
+            const btn = document.getElementById("filter-" + type);
+            if (btn) btn.classList.add("active");
+
+            let filtered = fullSearchResults;
+            if (type === "solo" && mainArtistName) {
+                filtered = fullSearchResults.filter(t => t.artistName.toLowerCase() === mainArtistName.toLowerCase());
+            } else if (type === "feat" && mainArtistName) {
+                filtered = fullSearchResults.filter(t => t.artistName.toLowerCase() !== mainArtistName.toLowerCase());
+            } else if (type === "albums") {
+                const seenAlbums = new Set();
+                filtered = fullSearchResults.filter(t => {
+                    const alb = t.collectionName || "Single";
+                    if (seenAlbums.has(alb)) return false;
+                    seenAlbums.add(alb);
+                    return true;
+                });
+            }
+            playlist = filtered;
+            renderTracks(playlist);
+            renderArtistHeader(mainArtistName, fullSearchResults);
+        }
+
+        function renderArtistHeader(artistName, items) {
+            const resDiv = document.getElementById("results");
+            if (!artistName || !items || items.length === 0) return;
+            const cover = items[0].artworkUrl100 ? items[0].artworkUrl100.replace("100x100", "300x300") : "";
+            const headerHtml = `
+                <div style="background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px solid #00f2fe44; border-radius: 16px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="${cover}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #00f2fe;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 11px; color: #00f2fe; font-weight: bold; text-transform: uppercase;">Catálogo Completo</div>
+                            <div style="font-size: 18px; font-weight: bold; color: #fff;">${artistName}</div>
+                            <div style="font-size: 12px; color: #94a3b8;">${items.length} músicas encontradas</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;">
+                        <button id="filter-all" class="artist-filter-btn ${currentArtistFilter === "all" ? "active" : ""}" onclick="filterArtistResults('all')" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #00f2fe; background: ${currentArtistFilter === "all" ? "#00f2fe" : "transparent"}; color: ${currentArtistFilter === "all" ? "#000" : "#fff"}; font-size: 12px; font-weight: bold;">Todas (${items.length})</button>
+                        <button id="filter-solo" class="artist-filter-btn ${currentArtistFilter === "solo" ? "active" : ""}" onclick="filterArtistResults('solo')" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #00f2fe; background: ${currentArtistFilter === "solo" ? "#00f2fe" : "transparent"}; color: ${currentArtistFilter === "solo" ? "#000" : "#fff"}; font-size: 12px; font-weight: bold;">Do Cantor</button>
+                        <button id="filter-feat" class="artist-filter-btn ${currentArtistFilter === "feat" ? "active" : ""}" onclick="filterArtistResults('feat')" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #00f2fe; background: ${currentArtistFilter === "feat" ? "#00f2fe" : "transparent"}; color: ${currentArtistFilter === "feat" ? "#000" : "#fff"}; font-size: 12px; font-weight: bold;">Feats</button>
+                        <button id="filter-albums" class="artist-filter-btn ${currentArtistFilter === "albums" ? "active" : ""}" onclick="filterArtistResults('albums')" style="padding: 6px 12px; border-radius: 20px; border: 1px solid #00f2fe; background: ${currentArtistFilter === "albums" ? "#00f2fe" : "transparent"}; color: ${currentArtistFilter === "albums" ? "#000" : "#fff"}; font-size: 12px; font-weight: bold;">Por Álbum</button>
+                    </div>
+                </div>
+            `;
+            resDiv.insertAdjacentHTML("afterbegin", headerHtml);
+        }
+
+        async function searchMusic(customQuery) {
+            const query = customQuery || document.getElementById("searchInput").value.trim();
+            if (!query) return;
+            currentArtistFilter = "all";
+            const resDiv = document.getElementById("results");
+            resDiv.innerHTML = "<div style='text-align:center; padding:20px; color:#00f2fe;'>Buscando catálogo completo de <b>" + query + "</b>...</div>";
+
+            try {
+                const [generalRes, artistRes] = await Promise.all([
+                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&limit=200"),
+                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&attribute=artistTerm&limit=200")
+                ]);
+
+                const generalData = await generalRes.json();
+                const artistData = await artistRes.json();
+
+                let combined = [...(artistData.results || []), ...(generalData.results || [])];
+
+                const exactArtist = combined.find(t => t.artistName && t.artistName.toLowerCase().includes(query.toLowerCase()) && t.artistId);
+                if (exactArtist && exactArtist.artistId) {
+                    try {
+                        const lookupRes = await fetch("https://itunes.apple.com/lookup?id=" + exactArtist.artistId + "&entity=song&country=BR&limit=200");
+                        const lookupData = await lookupRes.json();
+                        const officialTracks = (lookupData.results || []).filter(r => r.wrapperType === "track");
+                        combined = [...officialTracks, ...combined];
+                    } catch (e) {}
+                }
+
+                const uniqueMap = new Map();
+                combined.forEach(track => {
+                    if (!track.trackName) return;
+                    const key = track.trackName.toLowerCase().trim() + "|" + (track.artistName || "").toLowerCase().trim();
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, track);
+                    }
+                });
+
+                fullSearchResults = Array.from(uniqueMap.values());
+                mainArtistName = exactArtist ? exactArtist.artistName : (fullSearchResults[0]?.artistName || query);
+
+                if (fullSearchResults.length > 0) {
+                    playlist = fullSearchResults;
+                    renderTracks(playlist);
+                    renderArtistHeader(mainArtistName, fullSearchResults);
+                    return;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+
+        function renderTracks(items) {
+      const resDiv = document.getElementById('results');
+      resDiv.innerHTML = '';
+      items.forEach((item, index) => {
+        const durSec = item.trackTimeMillis ? item.trackTimeMillis / 1000 : 0;
+        const timeStr = durSec > 0 ? formatTime(durSec) : '';
+        const isFav = favorites.some(f => f.trackName === item.trackName && f.artistName === item.artistName);
+        const div = document.createElement('div');
+        div.className = 'track' + (index === currentIndex ? ' playing' : '');
+        div.id = 'track-' + index;
+        div.innerHTML = `<div class="track-num">${index + 1}</div><img src="${item.artworkUrl100}" onclick="playTrackByIndex(${index})"><div class="track-info" onclick="playTrackByIndex(${index})"><div class="track-title">${item.trackName}</div><div class="track-artist">${item.artistName}</div></div><div class="track-time">${timeStr}</div><button class="fav-btn" onclick="toggleFav(${index}, event)">${isFav ? '❤️' : '🤍'}</button>`;
+        resDiv.appendChild(div);
+      });
+    }
+
+    
+    function updateMediaNotification(title, artist, artwork) {
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: title,
+          artist: artist,
+          album: 'JEFERSON MUSIC PRO',
+          artwork: [
+            { src: artwork || '/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: artwork || '/icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+        navigator.mediaSession.setActionHandler('play', () => {
+          if (isLocalMode) localAudio.play();
+          else if (player) player.playVideo();
+          navigator.mediaSession.playbackState = 'playing';
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (isLocalMode) localAudio.pause();
+          else if (player) player.pauseVideo();
+          navigator.mediaSession.playbackState = 'paused';
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+        navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+        navigator.mediaSession.playbackState = 'playing';
+      }
+    }
+
+    async function playTrackByIndex(index) {
+      if (index < 0 || index >= playlist.length) return;
+      currentIndex = index;
+      const item = playlist[index], num = index + 1;
+      document.querySelectorAll('.track').forEach(el => el.classList.remove('playing'));
+      const activeEl = document.getElementById('track-' + index);
+      if (activeEl) { activeEl.classList.add('playing'); activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      document.getElementById('now-title').innerText = num + '. ' + item.trackName;
+      updateMediaNotification(num + '. ' + item.trackName, item.artistName, item.artworkUrl100); if(window.AndroidApp) window.AndroidApp.updateTrack(num + '. ' + item.trackName, item.artistName, item.artworkUrl100 || '');
+
+      if (item.localUrl) {
+        isLocalMode = true;
+        if (player && player.pauseVideo) player.pauseVideo();
+        document.getElementById('yt-box').style.display = 'none';
+        document.getElementById('now-artist').innerText = item.artistName;
+        localAudio.src = item.localUrl;
+        localAudio.play();
+        isPlaying = true;
+        document.getElementById('playBtn').innerText = '⏸';
+        return;
+      }
+
+      isLocalMode = false;
+      localAudio.pause();
+      document.getElementById('now-artist').innerText = 'Carregando ' + item.artistName + '...';
+      try {
+        const res = await fetch('/api/play?q=' + encodeURIComponent(item.artistName + ' ' + item.trackName + ' audio oficial'));
+        const data = await res.json();
+        if (data.videoId && player && player.loadVideoById) {
+          document.getElementById('now-artist').innerText = item.artistName;
+          document.getElementById('yt-box').style.display = 'block';
+          player.loadVideoById(data.videoId);
+        } else setTimeout(nextTrack, 1500);
+      } catch (e) {}
+    }
+
+    function nextTrack() { if (playlist.length > 0) playTrackByIndex((currentIndex + 1) % playlist.length); }
+    function prevTrack() { if (playlist.length > 0) playTrackByIndex((currentIndex - 1 + playlist.length) % playlist.length); }
+    function togglePlay() {
+      if (isLocalMode) {
+        if (localAudio.paused) { localAudio.play(); document.getElementById('playBtn').innerText = '⏸'; }
+        else { localAudio.pause(); document.getElementById('playBtn').innerText = '▶'; }
+        return;
+      }
+      if (player) isPlaying ? player.pauseVideo() : player.playVideo();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!isLocalMode && player && player.getCurrentTime && player.getDuration) {
+          const cur = player.getCurrentTime(), dur = player.getDuration();
+          if (dur > 0) {
+            document.getElementById('time-current').innerText = formatTime(cur);
+            document.getElementById('time-total').innerText = formatTime(dur);
+            document.getElementById('progress-bar').value = (cur / dur) * 100;
+            if (cur >= dur - 1.2 && !switching) { switching = true; nextTrack(); }
+          }
+        }
+      }, 800);
+    }
+
+    function seekTo(val) {
+      if (isLocalMode && localAudio.duration > 0) { localAudio.currentTime = (val / 100) * localAudio.duration; return; }
+      if (player && player.getDuration) player.seekTo((val / 100) * player.getDuration(), true);
+    }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+    window.onload = () => { document.getElementById('results').innerHTML = '<div style="text-align:center; padding:40px 16px; color:#b3b3b3;"><div style="font-size:32px; margin-bottom:10px;">🎵</div><div style="font-size:16px; font-weight:bold; color:#fff; margin-bottom:6px;">Pesquisar cantor</div>Digite o nome do cantor ou música na barra acima, ou escolha uma categoria.</div>'; };
+  </script>
+</body>
+</html>
