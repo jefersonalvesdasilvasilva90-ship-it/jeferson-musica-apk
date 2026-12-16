@@ -197,19 +197,23 @@
 
             try {
                 const [generalRes, artistRes] = await Promise.all([
-                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&limit=200"),
-                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&attribute=artistTerm&limit=200")
+                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&limit=60"),
+                    fetch(itunesBaseUrl + encodeURIComponent(query) + "&country=BR&media=music&entity=song&attribute=artistTerm&limit=60")
                 ]);
 
                 const generalData = await generalRes.json();
                 const artistData = await artistRes.json();
 
                 let combined = [...(artistData.results || []), ...(generalData.results || [])];
+        if (combined.length > 0) {
+            playlist = combined.slice(0, 40);
+            renderTracks(playlist);
+        }
 
                 const exactArtist = combined.find(t => t.artistName && t.artistName.toLowerCase().includes(query.toLowerCase()) && t.artistId);
                 if (exactArtist && exactArtist.artistId) {
                     try {
-                        const lookupRes = await fetch("https://itunes.apple.com/lookup?id=" + exactArtist.artistId + "&entity=song&country=BR&limit=200");
+                        const lookupRes = await fetch("https://itunes.apple.com/lookup?id=" + exactArtist.artistId + "&entity=song&country=BR&limit=60");
                         const lookupData = await lookupRes.json();
                         const officialTracks = (lookupData.results || []).filter(r => r.wrapperType === "track");
                         combined = [...officialTracks, ...combined];
