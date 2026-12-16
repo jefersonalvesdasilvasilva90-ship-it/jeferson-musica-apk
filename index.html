@@ -57,6 +57,7 @@
   <div class="cats">
     <button class="cat active" onclick="quickSearch('Top Brasil Sertanejo', this)">Top Brasil</button>
     <button class="cat" onclick="showFavorites(this)">❤️ Favoritos</button>
+            <button class="cat" onclick="showPlaylists(this)">📂 Playlists</button>
     <button class="cat" onclick="document.getElementById('mp3Input').click()">📂 Meus MP3</button>
     <button class="cat" onclick="quickSearch('Sertanejo', this)">Sertanejo</button>
     <button class="cat" onclick="quickSearch('Forró', this)">Forró</button>
@@ -257,7 +258,7 @@
         const div = document.createElement('div');
         div.className = 'track' + (index === currentIndex ? ' playing' : '');
         div.id = 'track-' + index;
-        div.innerHTML = `<div class="track-num">${index + 1}</div><img src="${item.artworkUrl100}" onclick="playTrackByIndex(${index})"><div class="track-info" onclick="playTrackByIndex(${index})"><div class="track-title">${item.trackName}</div><div class="track-artist">${item.artistName}</div></div><div class="track-time">${timeStr}</div><button class="fav-btn" onclick="toggleFav(${index}, event)">${isFav ? '❤️' : '🤍'}</button>`;
+        div.innerHTML = `<div class="track-num">${index + 1}</div><img src="${item.artworkUrl100}" onclick="playTrackByIndex(${index})"><div class="track-info" onclick="playTrackByIndex(${index})"><div class="track-title">${item.trackName}</div><div class="track-artist">${item.artistName}</div></div><div class="track-time">${timeStr}</div><button class="fav-btn" onclick="openAddPlaylist(${index}, event)" style="margin-right:4px;font-size:15px;">➕</button><button class="fav-btn" onclick="toggleFav(${index}, event)">${isFav ? '❤️' : '🤍'}</button>`;
         resDiv.appendChild(div);
       });
     }
@@ -473,6 +474,64 @@ function showFavorites(b) {
   if (typeof currentTracks !== "undefined") currentTracks = favorites;
   if (typeof tracks !== "undefined") tracks = favorites;
   renderTracks(favorites);
+}
+
+let customPlaylists = JSON.parse(localStorage.getItem("jmp_playlists") || "{}");
+function savePlaylists() { localStorage.setItem("jmp_playlists", JSON.stringify(customPlaylists)); }
+
+function openAddPlaylist(i, e) {
+  if (e) e.stopPropagation();
+  const it = (window._lastRendered || [])[i];
+  if (!it) return;
+  const names = Object.keys(customPlaylists);
+  const msg = names.length
+    ? "Digite o nome de uma nova playlist ou escolha uma existente:\n(" + names.join(", ") + ")"
+    : "Digite o nome da nova playlist (ex: Churrasco, Sertanejo):";
+  const name = prompt(msg);
+  if (!name || !name.trim()) return;
+  const key = name.trim();
+  if (!customPlaylists[key]) customPlaylists[key] = [];
+  if (!customPlaylists[key].some(x => x.trackName === it.trackName && x.artistName === it.artistName)) {
+    customPlaylists[key].unshift(it);
+    savePlaylists();
+    alert("Salva na playlist: " + key);
+  } else {
+    alert("Essa música já está em: " + key);
+  }
+}
+
+function showPlaylists(b) {
+  document.querySelectorAll(".cat").forEach(x => x.classList.remove("active"));
+  if (b) b.classList.add("active");
+  const res = document.getElementById("results");
+  const names = Object.keys(customPlaylists);
+  if (!names.length) {
+    res.innerHTML = "<p style='text-align:center;padding:30px;color:#aaa'>Nenhuma playlist criada.<br>Toque no ➕ ao lado de qualquer música!</p>";
+    return;
+  }
+  res.innerHTML = names.map(n => `
+    <div class="track" style="justify-content:space-between;padding:12px;">
+      <div onclick="openPlaylist('${n.replace(/'/g, "\\'")}')" style="flex:1;cursor:pointer;">
+        <div class="track-title">📂 ${n}</div>
+        <div class="track-artist">${customPlaylists[n].length} músicas</div>
+      </div>
+      <button class="fav-btn" onclick="deletePlaylist('${n.replace(/'/g, "\\'")}', event)">🗑️</button>
+    </div>`).join("");
+}
+
+function openPlaylist(name) {
+  const list = customPlaylists[name] || [];
+  playlist = list;
+  renderTracks(list);
+}
+
+function deletePlaylist(name, e) {
+  if (e) e.stopPropagation();
+  if (confirm("Apagar playlist '" + name + "'?")) {
+    delete customPlaylists[name];
+    savePlaylists();
+    showPlaylists();
+  }
 }
 </script>
 </body>
