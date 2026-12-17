@@ -658,7 +658,7 @@ async function searchYouTubeFallback(q, existing) {
     try {
         const r = await fetch('/api/play?q=' + encodeURIComponent(q));
         const d = await r.json();
-        if (d && d.videoId && !existing.some(x => x.ytVideoId === d.videoId)) {
+        const ql=q.toLowerCase(); if (d && d.videoId && !existing.some(x => x.ytVideoId === d.videoId || (x.trackName && ql.includes(x.trackName.toLowerCase())))) {
             const ytItem = {
                 trackId: 'yt_' + d.videoId,
                 trackName: d.title || q,
