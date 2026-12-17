@@ -122,7 +122,7 @@
             if (isLocalMode) return;
             if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; switching = false; document.getElementById('playBtn').innerText = '⏸'; startTimer(); }
             else if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; document.getElementById('playBtn').innerText = '▶'; clearInterval(timer); }
-            else if (e.data === YT.PlayerState.ENDED) { if (Date.now() - lastPlayTime > 3000) nextTrack(); }
+            else if (e.data === YT.PlayerState.ENDED) { if (Date.now() - (window.lastPlayTime || 0) > 3000) nextTrack(); }
           }
         }
       });
@@ -312,9 +312,8 @@
       }
     }
 
-    async let lastPlayTime = 0;
-function playTrackByIndex(index) {
-    lastPlayTime = Date.now();
+    async function playTrackByIndex(index) {
+    window.lastPlayTime = Date.now();
       if (index < 0 || index >= playlist.length) return;
       currentIndex = index;
       const item = playlist[index], num = index + 1;
