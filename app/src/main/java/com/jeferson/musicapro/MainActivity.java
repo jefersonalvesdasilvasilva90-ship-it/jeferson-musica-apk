@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.*;
 import android.view.View;
 import android.net.Uri;
+import android.provider.Settings;
 import android.webkit.*;
 
 public class MainActivity extends Activity {
