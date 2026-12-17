@@ -86,7 +86,7 @@ body {
       <div class="dot" style="background:#FFB703" onclick="setTheme('#FFB703')"></div>
     </div></div>
   </div>
-  <div class="welcome">Seja bem-vindo ao <span>JEFERSON MUSIC PRO</span></div>
+  <div class="welcome"><span id="customSub" onclick="const n=prompt('Digite sua frase:',this.innerText);if(n){this.innerText=n;localStorage.setItem('jmp_sub',n);}" style="cursor:pointer;">Jeferson na batida: o melhor do som tá aqui! 🎧🔥</span></div>
   <div class="search-box">
     <input type="text" id="searchInput" placeholder="Pesquisar cantor ou música..." onkeypress="if(event.key==='Enter') searchMusic()">
     <button class="btn-search" onclick="searchMusic()">Buscar</button>
@@ -622,6 +622,7 @@ if ('mediaSession' in navigator) {
         });
     } catch(e) {}
 }
+const s=localStorage.getItem("jmp_sub");if(s&&document.getElementById("customSub"))document.getElementById("customSub").innerText=s;
 </script>
 </body>
 </html>
