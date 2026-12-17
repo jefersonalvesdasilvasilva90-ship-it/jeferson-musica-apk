@@ -663,7 +663,7 @@ async function searchYouTubeFallback(q, existing) {
                 trackId: 'yt_' + d.videoId,
                 trackName: d.title || q,
                 artistName: 'YouTube Direto',
-                artworkUrl100: 'https://ytimg.com' + d.videoId + '/hqdefault.jpg',
+                artworkUrl100: "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='120' height='120' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%2300f2fe'/><stop offset='100%' stop-color='%23ff00e6'/></linearGradient></defs><rect width='120' height='120' rx='16' fill='url(%23g)'/><polygon points='48,38 85,60 48,82' fill='%23ffffff'/></svg>",
                 trackTimeMillis: 0,
                 ytVideoId: d.videoId
             };
