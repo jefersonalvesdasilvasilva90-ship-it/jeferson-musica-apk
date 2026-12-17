@@ -271,8 +271,8 @@
           artist: artist,
           album: 'JEFERSON MUSIC PRO',
           artwork: [
-            { src: artwork || '/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: artwork || '/icon-512.png', sizes: '512x512', type: 'image/png' }
+            { src: (artwork ? artwork.replace('100x100', '600x600') : '/icon-512.png'), sizes: '600x600', type: 'image/jpeg' },
+            { src: (artwork ? artwork.replace('100x100', '300x300') : '/icon-192.png'), sizes: '300x300', type: 'image/jpeg' }
           ]
         });
         navigator.mediaSession.setActionHandler('play', () => {
@@ -361,6 +361,12 @@ function nextTrack() {
       timer = setInterval(() => {
         if (!isLocalMode && player && player.getCurrentTime && player.getDuration) {
           const cur = player.getCurrentTime(), dur = player.getDuration();
+            if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && dur > 0) {
+                try { navigator.mediaSession.setPositionState({ duration: dur, playbackRate: 1, position: Math.min(cur, dur) }); } catch(e) {}
+            }
+            if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && dur > 0) {
+                try { navigator.mediaSession.setPositionState({ duration: dur, playbackRate: 1, position: Math.min(cur, dur) }); } catch(e) {}
+            }
           if (dur > 0) {
             document.getElementById('time-current').innerText = formatTime(cur);
             document.getElementById('time-total').innerText = formatTime(dur);
@@ -532,6 +538,26 @@ function deletePlaylist(name, e) {
     savePlaylists();
     showPlaylists();
   }
+}
+
+if ('mediaSession' in navigator) {
+    try {
+        navigator.mediaSession.setActionHandler('seekto', (d) => {
+            if (d.seekTime == null) return;
+            if (isLocalMode) localAudio.currentTime = d.seekTime;
+            else if (player && player.seekTo) player.seekTo(d.seekTime, true);
+        });
+    } catch(e) {}
+}
+
+if ('mediaSession' in navigator) {
+    try {
+        navigator.mediaSession.setActionHandler('seekto', (d) => {
+            if (d.seekTime == null) return;
+            if (isLocalMode) localAudio.currentTime = d.seekTime;
+            else if (player && player.seekTo) player.seekTo(d.seekTime, true);
+        });
+    } catch(e) {}
 }
 </script>
 </body>
