@@ -37,7 +37,44 @@
     .progress-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: #b3b3b3; }
     #progress-bar { flex: 1; accent-color: var(--primary); height: 4px; }
     #yt-box { position: fixed; bottom: 105px; right: 16px; width: 200px; height: 200px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.8); display: none; z-index: 98; background: #000; }
-  </style>
+  
+@keyframes bgPulse {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+body {
+  background: linear-gradient(-45deg, #071921, #1a0b2e, #092c2e, #1f0a3c, #061826) !important;
+  background-size: 400% 400% !important;
+  animation: bgPulse 12s ease infinite !important;
+}
+.header-row h2 {
+  background: linear-gradient(90deg, #00f2fe, var(--primary), #ff00e6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.55));
+}
+.track, .cat, #searchInput, input[type="text"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+.track.active, .cat.active {
+  background: rgba(29, 185, 84, 0.22) !important;
+  border: 1px solid var(--primary) !important;
+  box-shadow: 0 0 16px var(--primary) !important;
+}
+.player-bar, .player {
+  background: rgba(12, 14, 24, 0.88) !important;
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--primary) !important;
+  box-shadow: 0 -4px 25px rgba(0, 242, 254, 0.25) !important;
+}
+.play-btn, #searchBtn {
+  box-shadow: 0 0 18px var(--primary) !important;
+}
+</style>
 </head>
 <body>
   <div class="header-row">
