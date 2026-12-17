@@ -219,6 +219,7 @@ body {
             playlist = filtered;
             renderTracks(playlist);
             renderArtistHeader(mainArtistName, fullSearchResults);
+                    if (typeof searchYouTubeFallback === 'function') searchYouTubeFallback(document.querySelector('input[type=text], #searchInput, #query').value, playlist || []);
         }
 
         function renderArtistHeader(artistName, items) {
@@ -296,6 +297,7 @@ body {
                     renderArtistHeader(mainArtistName, fullSearchResults);
                     return;
                 }
+            
             if (typeof searchYouTubeFallback === 'function') searchYouTubeFallback(document.querySelector('input[type=text], #searchInput, #query').value, playlist || []);
             } catch (err) {
                 console.error(err);
