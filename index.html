@@ -271,7 +271,7 @@
           artist: artist,
           album: 'JEFERSON MUSIC PRO',
           artwork: [
-            { src: (artwork ? artwork.replace('100x100', '600x600') : '/icon-512.png'), sizes: '600x600', type: 'image/jpeg' },
+            { src: (artwork ? artwork.replace(/\d+x\d+/, '1000x1000') : '/icon-512.png'), sizes: '1000x1000', type: 'image/jpeg' },
             { src: (artwork ? artwork.replace('100x100', '300x300') : '/icon-192.png'), sizes: '300x300', type: 'image/jpeg' }
           ]
         });
