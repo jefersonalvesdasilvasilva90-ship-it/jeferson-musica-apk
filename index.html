@@ -358,7 +358,10 @@ function toggleRepeat() {
   isRepeat = !isRepeat;
   document.getElementById("repBtn").style.opacity = isRepeat ? "1" : "0.45";
 }
+let lastNextTime = 0;
 function nextTrack() {
+  if (Date.now() - lastNextTime < 2000) return;
+  lastNextTime = Date.now();
   if (!playlist.length) return;
   if (isRepeat) return playTrackByIndex(currentIndex);
   if (isShuffle && playlist.length > 1) {
