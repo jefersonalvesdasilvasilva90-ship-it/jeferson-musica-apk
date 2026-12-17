@@ -296,6 +296,7 @@ body {
                     renderArtistHeader(mainArtistName, fullSearchResults);
                     return;
                 }
+            if (typeof searchYouTubeFallback === 'function') searchYouTubeFallback(document.querySelector('input[type=text], #searchInput, #query').value, playlist || []);
             } catch (err) {
                 console.error(err);
             }
@@ -394,7 +395,8 @@ body {
       localAudio.pause();
       document.getElementById('now-artist').innerText = 'Carregando ' + item.artistName + '...';
       try {
-        const res = await fetch('/api/play?q=' + encodeURIComponent(item.artistName + ' ' + item.trackName + ' audio oficial'));
+        if (item.ytVideoId && player && player.loadVideoById) { document.getElementById('now-artist').innerText = item.artistName; document.getElementById('yt-box').style.display = 'block'; player.loadVideoById(item.ytVideoId); return; }
+            const res = await fetch('/api/play?q=' + encodeURIComponent(item.artistName + ' ' + item.trackName + ' audio oficial'));
         const data = await res.json();
         if (data.videoId && player && player.loadVideoById) {
           document.getElementById('now-artist').innerText = item.artistName;
@@ -648,6 +650,26 @@ function castToTV() {
     } else {
         alert('Abra a barra superior do celular e toque em "Transmitir" ou "Smart View" para conectar na TV!');
     }
+}
+
+async function searchYouTubeFallback(q, existing) {
+    try {
+        const r = await fetch('/api/play?q=' + encodeURIComponent(q));
+        const d = await r.json();
+        if (d && d.videoId && !existing.some(x => x.ytVideoId === d.videoId)) {
+            const ytItem = {
+                trackId: 'yt_' + d.videoId,
+                trackName: d.title || q,
+                artistName: 'YouTube Direto',
+                artworkUrl100: 'https://ytimg.com' + d.videoId + '/hqdefault.jpg',
+                trackTimeMillis: 0,
+                ytVideoId: d.videoId
+            };
+            const full = [ytItem, ...existing];
+            playlist = full;
+            renderTracks(full);
+        }
+    } catch(e) {}
 }
 </script>
 </body>
