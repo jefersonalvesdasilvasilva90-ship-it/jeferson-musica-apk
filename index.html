@@ -265,6 +265,27 @@
 
     
     function updateMediaNotification(title, artist, artwork) {
+    const hdArt = artwork ? artwork.replace(/\d+x\d+/, '1000x1000') : '/icon-512.png';
+    let link = document.querySelector("link[rel*='icon']");
+    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+    link.href = hdArt;
+    const applyMeta = () => {
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: title,
+                artist: artist,
+                album: 'JEFERSON MUSIC PRO',
+                artwork: [
+                    { src: hdArt, sizes: '1000x1000', type: 'image/jpeg' },
+                    { src: hdArt, sizes: '512x512', type: 'image/jpeg' }
+                ]
+            });
+            navigator.mediaSession.playbackState = 'playing';
+        }
+    };
+    applyMeta();
+    setTimeout(applyMeta, 1500);
+    setTimeout(applyMeta, 3500);
       if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: title,
